@@ -963,7 +963,7 @@ numbers, and it tells you so when it compiles. This protects us from many mistak
   \node[note,below=1mm of o] {type \code{String}: a text};
   \node[op,font=\small\ttfamily] (cmd) at (10.2,0) {amount = 40.0;};
   \draw[fleche,orange] (cmd.west) to[bend right=25]
-       node[above,note,text=orange,pos=0.3]{put 40.0\\in the box} (a.north east);
+       node[above right,note,text=orange,pos=0.3]{put 40.0\\in the box} (a.north east);
 \end{tikzpicture}
 \caption{Two variables. Each one has a name, written above the box, a type, written below
 it, and a value, written inside. The sign \code{=} puts a value into a box.}
@@ -3027,7 +3027,7 @@ bag that holds many things. The transaction uses three kinds of them
   \foreach \t [count=\i from 0] in {milk,bread,milk}{
     \node[c] at (0.6,0.4-\i*0.65) {\t};
     \node[note,font=\scriptsize\ttfamily] at (-0.7,0.4-\i*0.65) {[\i]};}
-  \node[note] at (0.3,-1.75) {in order, numbered;\\the same item may\\come twice};
+  \node[note] at (0.3,-2.0) {in order, numbered;\\the same item may\\come twice};
   % the set
   \node[font=\small\bfseries] at (5,1.2) {set};
   \node[draw=grisfonce,ellipse,minimum width=3.6cm,minimum height=2.2cm] at (5,-0.25) {};
@@ -3036,14 +3036,14 @@ bag that holds many things. The transaction uses three kinds of them
   \node[font=\footnotesize] at (5,-0.7) {Cleo};
   \node[op,font=\footnotesize] (ann2) at (8.9,-0.25) {Ann};
   \draw[fleche,rouge] (ann2.west) -- node[above,note,text=rouge]{refused} (6.85,-0.25);
-  \node[note] at (5,-1.75) {each value only once;\\\code{add} answers \code{false}\\for a second Ann};
+  \node[note] at (5,-2.0) {each value only once;\\\code{add} answers \code{false}\\for a second Ann};
   % the map
   \node[font=\small\bfseries] at (11.6,1.2) {map};
   \foreach \k/\v [count=\i from 0] in {12/blue coat,13/red scarf,14/black hat}{
     \node[c,minimum width=0.8cm,fill=jaune] (k\i) at (10.6,0.4-\i*0.65) {\k};
     \node[c,minimum width=1.9cm] (v\i) at (12.5,0.4-\i*0.65) {\v};
     \draw[->,grisfonce] (k\i) -- (v\i);}
-  \node[note] at (11.6,-1.75) {a key (the ticket)\\leads to a value\\(the coat)};
+  \node[note] at (11.6,-2.0) {a key (the ticket)\\leads to a value\\(the coat)};
 \end{tikzpicture}
 \caption{The three kinds of collections. A list is a shopping list. A set is the guest list
 at the door of a party. A map is the cloakroom of a theatre, where each ticket number leads
@@ -4367,6 +4367,8 @@ when somebody tries. Well done.
 
 \clearpage
 \appendix
+% The references to these sections say "appendix", and not "section".
+\crefalias{section}{appendix}
 
 % ----------------------------------------------------------------------
 \section{Towards a professional version}\label{sec-improve}
