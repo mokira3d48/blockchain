@@ -5,8 +5,9 @@ import java.util.Set;
 import java.util.HashSet;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.util.List;
 import java.util.ArrayList;
-
+import java.util.HashMap;
 
 import utils.StringUtil;
 
@@ -17,8 +18,9 @@ public class Transaction {
     public float amount;
     public long timestamp;
     public byte[] signature;
-    public ArrayList<TransactionOutput> outputs;
-    public ArrayList<TransactionInput> inputs;
+    public List<TransactionOutput> outputs;
+    public List<TransactionInput> inputs;
+    public static Map<String, TransactionOutput> UTXOs = null;
 
     {
         inputs = new ArrayList<>();
@@ -26,7 +28,7 @@ public class Transaction {
     }
 
     public Transaction(PublicKey sender, PublicKey receiver, float amount,
-                       ArrayList<TransactionInput> inputs) {
+                       List<TransactionInput> inputs) {
         this.sender = sender;
         this.receiver = receiver;
         this.amount = amount;
@@ -55,7 +57,7 @@ public class Transaction {
         return data.toString();
     }
 
-    public boolean processTransaction(Map<String, TransactionOutput> utxos) {
+    public boolean processTransaction() {
         if (!this.verifySignature()) {
             System.err.println("Sender not valid.");
             return false;
@@ -69,9 +71,10 @@ public class Transaction {
         Set<String> spent = new HashSet<>();
         float total = 0;
         for (TransactionInput input : inputs) {
-            TransactionOutput utxo = utxos.get(input.transactionOutputId);
+            TransactionOutput utxo = UTXOs.get(input.transactionOutputId);
             if (utxo == null) {
                 System.err.println("Input unknown or already spent.");
+
                 return false;
             }
             if (!spent.add(input.transactionOutputId)) {
@@ -99,10 +102,10 @@ public class Transaction {
         }
 
         for (String spentId : spent) {
-            utxos.remove(spentId);
+            UTXOs.remove(spentId);
         }
         for (TransactionOutput output : outputs) {
-            utxos.put(output.id, output);
+            UTXOs.put(output.id, output);
         }
         return true;
     }

@@ -25,7 +25,7 @@ public class App {
             Bloc prevBlock = blockchain.get(i - 1);
             Bloc currentBlock = blockchain.get(i);
 
-            if (!currentBlock.hash_bloc_prec.equals(prevBlock.hash_bloc)) {
+            if (!currentBlock.getPreviousHash().equals(prevBlock.getHash())) {
                 return false;
             }
         }
@@ -33,9 +33,9 @@ public class App {
     }
 
     public static void simulateMining() {
-        addBloc(new Bloc("0", "Une donnée"));
-        addBloc(new Bloc(blockchain.get(blockchain.size() -1).hash_bloc, "nouvelle donnée"));
-        addBloc(new  Bloc(blockchain.get(blockchain.size() -1).hash_bloc, "Nouvelle donnée 3"));
+        addBloc(new Bloc("0"));
+        addBloc(new Bloc(blockchain.get(blockchain.size() -1).getHash()));
+        addBloc(new Bloc(blockchain.get(blockchain.size() -1).getHash()));
 
         String blockchainJson = StringUtil.getJson(blockchain);
         System.out.print(blockchainJson);
@@ -95,34 +95,46 @@ public class App {
     }
 
     public static void simulateTransaction() {
-        // 1. Les portefeuilles
+        // 1. Les portefeuilles, et la carte des UTXO que les transactions partagent
+        Wallet coinbase = new Wallet();
         Wallet alice = new Wallet();
         Wallet bob = new Wallet();
+        Transaction.UTXOs = utxos;
 
-        // 2. Genesis : Alice reçoit ses 100 premières pièces
-        TransactionOutput genesis = new TransactionOutput(
-            alice.publicKey, 100f, "genesis", 0
+        // 2. Genesis : une transaction de la coinbase donne 100 pièces à Alice
+        Transaction genesisTx = new Transaction(
+            coinbase.getPublicKey(), alice.getPublicKey(), 100f, new ArrayList<>()
         );
-        utxos.put(genesis.id, genesis);
-        addBloc(new Bloc("0", "genesis " + genesis.id));
+        genesisTx.createSignature(coinbase.getPrivateKey());
+        genesisTx.id = "genesis";
+        TransactionOutput genesisOutput = new TransactionOutput(
+            alice.getPublicKey(), 100f, genesisTx.id, 0
+        );
+        genesisTx.outputs.add(genesisOutput);
+        utxos.put(genesisOutput.id, genesisOutput);
+
+        Bloc genesisBloc = new Bloc("0");
+        genesisBloc.addTransaction(genesisTx);
+        addBloc(genesisBloc);
         printBalances("Départ", alice, bob);
 
-        // 3. Alice envoie 40 à Bob
-        Transaction tx = createTransaction(alice, bob, 40f);
-        if (!tx.processTransaction(utxos)) {
+        // 3. Alice envoie 40 à Bob : le portefeuille choisit les entrées et signe
+        Transaction tx = alice.sendMoney(40f, bob.getPublicKey());
+
+        // 4. Le bloc traite la transaction, puis il est miné et ajouté à la chaîne
+        Bloc bloc = new Bloc(blockchain.get(blockchain.size() - 1).getHash());
+        if (!bloc.addTransaction(tx)) {
             System.out.println("Transaction refusée.");
             return;
         }
-
-        // 4. La transaction est inscrite dans un bloc
-        String hashPrecedent = blockchain.get(blockchain.size() - 1).hash_bloc;
-        addBloc(new Bloc(hashPrecedent, tx.id));
+        addBloc(bloc);
         printBalances("Après la transaction", alice, bob);
 
         // 5. Vérifications
-        System.out.println("Rejeu accepté ? " + tx.processTransaction(utxos));
+        System.out.println("Rejeu accepté ? " + tx.processTransaction());
+        Transaction tropGrosse = alice.sendMoney(500f, bob.getPublicKey());
         System.out.println("500 accepté ? "
-            + createTransaction(alice, bob, 500f).processTransaction(utxos));
+            + (tropGrosse != null && tropGrosse.processTransaction()));
         System.out.println("Chaîne valide ? " + verifyBlockchain(blockchain));
     }
 

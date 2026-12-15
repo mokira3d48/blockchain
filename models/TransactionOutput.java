@@ -30,6 +30,16 @@ public class TransactionOutput {
         );
     }
 
+    public float getAmount() { return this.amount; }
+
+    /**
+     * This function enables to check whether this output is mine.
+     * 
+     * @param key The public key of the wallet that we want to use to compare. 
+     * @return Whether the both public keys are equals. In this case,
+     *         this transaction output (note) belongs to the wallet whose
+     *         the public key is passed as argument.
+     */
     public boolean isMine(PublicKey key) {
         return reciepient.equals(key);
     }
