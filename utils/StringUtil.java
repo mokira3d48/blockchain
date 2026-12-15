@@ -86,8 +86,13 @@ public class StringUtil {
 		
 		while(count > 1) {
 			treeLayer = new ArrayList<String>();
+			// for(int i=1; i < previousTreeLayer.size(); i+=2) {
+			// 	treeLayer.add(applySha256(previousTreeLayer.get(i-1) + previousTreeLayer.get(i)));
+			// }
 			for(int i=1; i < previousTreeLayer.size(); i+=2) {
-				treeLayer.add(applySha256(previousTreeLayer.get(i-1) + previousTreeLayer.get(i)));
+				String left = previousTreeLayer.get(i);
+				String right = (i + 1 < previousTreeLayer.size()) ? previousTreeLayer.get(i + 1) : left;
+				treeLayer.add(applySha256(left + right));
 			}
 			count = treeLayer.size();
 			previousTreeLayer = treeLayer;

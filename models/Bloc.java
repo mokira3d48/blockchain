@@ -22,7 +22,7 @@ public class Bloc {
     public Bloc(String previousHash) {
         this.previousHash = previousHash;
         this.timestamp = System.currentTimeMillis() / 1000;
-        this.hash = calculateHash();
+        // this.hash = calculateHash();
     }
 
     public String getHash() { return this.hash; }
@@ -55,6 +55,7 @@ public class Bloc {
     public void mining(int level) {
         String difficulty = StringUtil.getDificultyString(level);
         merkleRoot = StringUtil.getMerkleRoot(this.transactions);
+        this.hash = calculateHash();
         while(!this.hash.substring(0, level).equals(difficulty)) {
             this.nonce++;
             this.hash = calculateHash();
